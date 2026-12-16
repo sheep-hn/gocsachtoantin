@@ -1,15 +1,56 @@
-# T.R.E.E – Hệ thống Quản lý Góc sách Khoa Toán–Tin
+# T.R.E.E – Góc sách Toán–Tin
 
-**Transfer – Retain – Evolve – Education**
+**T.R.E.E** (Transfer – Retain – Evolve – Education) là ứng dụng web hỗ trợ cộng đồng sinh viên chia sẻ, tìm kiếm, nhận và tiếp tục chia sẻ sách đã qua sử dụng.
 
----
+> **Trạng thái hiện tại:** ứng dụng web là frontend JavaScript chạy trên trình duyệt và lưu dữ liệu bằng `localStorage`. Các script SQL Server trong dự án là phần cơ sở dữ liệu độc lập; website hiện **chưa kết nối** tới SQL Server.
+
+## Mục lục
+
+- [Tính năng](#tính-năng)
+- [Công nghệ và kiến trúc](#công-nghệ-và-kiến-trúc)
+- [Cấu trúc dự án](#cấu-trúc-dự-án)
+- [Chạy ứng dụng](#chạy-ứng-dụng)
+- [Tài khoản demo](#tài-khoản-demo)
+- [Dữ liệu và giới hạn hiện tại](#dữ-liệu-và-giới-hạn-hiện-tại)
+- [SQL Server](#sql-server)
+- [Nhóm thực hiện](#nhóm-thực-hiện)
+
+## Tính năng
+
+Ứng dụng có ba vai trò chính: **Sinh viên**, **Tình nguyện viên** và **Quản trị viên**.
+
+| Phân hệ | Chức năng chính |
+|---|---|
+| Tài khoản | Đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ, đổi mật khẩu và luồng đặt lại mật khẩu demo |
+| Kho sách | Duyệt, tìm kiếm, lọc và xem chi tiết sách |
+| Chia sẻ sách | Đăng sách, xem và quản lý sách đã đăng; bài đăng có thể được quản trị viên duyệt |
+| Yêu cầu nhận sách | Gửi và hủy yêu cầu; người chia sẻ xác nhận hoặc từ chối; theo dõi trạng thái và lịch sử yêu cầu |
+| Bàn giao | Sắp xếp và ghi nhận bàn giao; tình nguyện viên có thể hỗ trợ; ghi nhận sự cố nếu có |
+| Chia sẻ lại | Đăng ký chia sẻ lại sách đã nhận và xem lịch sử chia sẻ |
+| Thông báo | Xem thông báo, đánh dấu đã đọc hoặc đánh dấu tất cả đã đọc |
+| Quản trị | Quản lý tài khoản và danh mục; duyệt sách; quản lý quyền; xem thống kê; duyệt đơn tình nguyện viên; xử lý báo cáo và xem nhật ký |
+
+Một yêu cầu nhận sách có thể đi qua các trạng thái như **Chờ xác nhận**, **Đã xác nhận**, **Đang sắp xếp bàn giao**, **Đã bàn giao**, **Bị từ chối**, **Đã hủy** hoặc **Có sự cố**.
+
+## Công nghệ và kiến trúc
+
+- **Giao diện:** HTML5, CSS3 và JavaScript thuần (ES6+), không dùng framework.
+- **Web server:** Node.js, phục vụ các tệp tĩnh và hỗ trợ đường dẫn ứng dụng.
+- **Lưu trữ hiện tại:** `localStorage` của trình duyệt.
+- **Cơ sở dữ liệu thiết kế riêng:** Microsoft SQL Server, gồm script tạo cấu trúc và dữ liệu mẫu; chưa được nối vào ứng dụng web.
+- **Đóng gói:** Dockerfile dùng Node.js 20 Alpine.
+
+Luồng xử lý khái quát: trình duyệt tải giao diện → router chọn trang và kiểm tra trạng thái đăng nhập/vai trò → mã nghiệp vụ xử lý thao tác → dữ liệu được đọc hoặc ghi vào `localStorage`.
 
 ## Cấu trúc dự án
 
-```
+```text
 TREE-ChiTiet/
-├── index.html              ← Điểm vào ứng dụng
-├── server.js               ← Web server tĩnh chạy bằng Node.js
+├── index.html
+├── server.js
+├── package.json
+├── Dockerfile
+├── README.md
 ├── css/
 │   ├── style.css
 │   └── fly-landing.css
@@ -20,126 +61,119 @@ TREE-ChiTiet/
 │   ├── helpers.js
 │   ├── landing.js
 │   └── router.js
-├── tree_goc_sach_sqlserver_complete.sql
+├── landing-page/
+│   └── index.html
 ├── sql_server/
 │   ├── 00_database.sql
 │   ├── 01_Quản lý tài khoản.sql
 │   ├── 02_Quản lý sách.sql
-│   ├── ... (mỗi phân hệ/chức năng bổ sung một file)
+│   ├── 03_Quản lý yêu cầu nhận sách.sql
+│   ├── 04_Quản lý tình nguyện viên.sql
+│   ├── 05_Chia sẻ lại sách.sql
+│   ├── 06_Quản trị hệ thống.sql
+│   ├── 07_Thông báo.sql
+│   ├── 08_Thống kê và báo cáo.sql
+│   ├── 09_Nhật ký và bảo mật.sql
+│   ├── 10_bo_sung.sql
+│   ├── 11_stories.sql
+│   ├── 12_doi_ten_bang_cot_tieng_viet.sql
 │   └── run_all.sql
-└── README.md
+└── tree_goc_sach_sqlserver_complete.sql
 ```
 
----
+### Các tệp JavaScript chính
 
-## Chức năng đã triển khai
+| Tệp | Trách nhiệm |
+|---|---|
+| `js/app.js` | Render giao diện và xử lý nghiệp vụ các trang |
+| `js/auth.js` | Đăng ký, đăng nhập, đăng xuất và kiểm tra vai trò |
+| `js/router.js` | Điều hướng trang, tham số URL và kiểm tra quyền truy cập |
+| `js/db.js` | Khởi tạo và thao tác dữ liệu trong `localStorage` |
+| `js/helpers.js` | Hàm dùng chung như thông báo, định dạng dữ liệu và nhãn trạng thái |
+| `js/landing.js` | Giao diện trang giới thiệu |
 
-| Phân hệ | Chức năng |
-|---------|-----------|
-| **1. Quản lý tài khoản** | Đăng ký, Đăng nhập, Đăng xuất, Hồ sơ, Đổi mật khẩu |
-| **2. Quản lý sách** | Đăng sách, Xem kho, Tìm kiếm/lọc, Chi tiết, Ẩn bài |
-| **3. Yêu cầu nhận sách** | Gửi yêu cầu, Hủy, Xác nhận/Từ chối, Bàn giao |
-| **4. Tình nguyện viên** | Xem yêu cầu cần hỗ trợ, Xác nhận bàn giao |
-| **5. Quản trị** | Duyệt sách, Quản lý tài khoản (khóa/mở, đổi role), Danh mục, Thống kê |
-| **Giao diện SQL-like** | Header bảng dạng `SELECT * FROM ...` |
+## Chạy ứng dụng
 
----
+### Yêu cầu
+
+- Node.js phiên bản **20 trở lên**.
+- Không cần cài thư viện npm bổ sung cho phiên bản hiện tại.
+
+### Chạy bằng Node.js
+
+Mở Terminal hoặc PowerShell tại thư mục dự án, sau đó chạy:
+
+```bash
+npm start
+```
+
+Mở trình duyệt tại [http://localhost:3000](http://localhost:3000). Dừng server bằng `Ctrl+C` trong cửa sổ Terminal.
+
+Server mặc định dùng cổng `3000` và có thể nhận cổng từ biến môi trường `PORT`.
+
+### Chạy bằng Docker
+
+Tại thư mục chứa `Dockerfile`, chạy:
+
+```bash
+docker build -t tree-goc-sach .
+docker run --rm -p 3000:3000 tree-goc-sach
+```
+
+Sau đó mở [http://localhost:3000](http://localhost:3000). Cần cài Docker Desktop hoặc Docker Engine trước khi chạy các lệnh trên.
 
 ## Tài khoản demo
 
 | Vai trò | Email | Mật khẩu |
-|---------|-------|----------|
-| **Admin** | `admin@toantin.edu.vn` | `admin123` |
-| **Sinh viên** | `minh@toantin.edu.vn` | `123456` |
-| **Tình nguyện viên** | `hieu@toantin.edu.vn` | `123456` |
+|---|---|---|
+| Quản trị viên | `admin@toantin.edu.vn` | `admin123` |
+| Sinh viên | `minh@toantin.edu.vn` | `123456` |
+| Tình nguyện viên | `hieu@toantin.edu.vn` | `123456` |
 
----
+Đây là tài khoản phục vụ trình diễn trên dữ liệu mẫu, không dùng làm tài khoản thật.
 
-## Cách chạy
+## Dữ liệu và giới hạn hiện tại
 
-1. Cài Node.js nếu máy chưa có.
-2. Mở PowerShell hoặc Terminal tại thư mục `TREE-ChiTiet`.
-3. Chạy lệnh `node server.js`.
-4. Mở trình duyệt tại [http://localhost:3000](http://localhost:3000).
-5. Nhấn `Ctrl+C` trong cửa sổ lệnh để dừng server.
+- Dữ liệu ứng dụng được lưu riêng trong `localStorage` trên từng trình duyệt. Dữ liệu không tự đồng bộ giữa người dùng, thiết bị hoặc trình duyệt.
+- Xóa dữ liệu trang web trong trình duyệt có thể làm mất dữ liệu demo đã thay đổi.
+- Đăng nhập và phân quyền hiện được xử lý ở phía trình duyệt, không thay thế cơ chế xác thực và phân quyền an toàn ở backend.
+- Mật khẩu của bản demo được lưu phía trình duyệt; mã đặt lại mật khẩu demo được hiển thị ngay trong giao diện. Không nhập dữ liệu cá nhân hoặc mật khẩu thật.
+- Muốn triển khai thành hệ thống nhiều người dùng cần bổ sung backend, xác thực phía server, kết nối cơ sở dữ liệu và cấu hình bảo mật phù hợp.
 
-Dữ liệu hiện được lưu trong **localStorage** của trình duyệt.
+## SQL Server
 
-### Mục M-3.1 – Đăng ký nhận sách
+Dự án có **hai cách triển khai SQL Server độc lập**. Chọn một cách phù hợp; không chạy cả hai bộ như thể chúng là một quy trình duy nhất.
 
-- Gửi yêu cầu chỉ khi đã đăng nhập, sách còn số lượng và người dùng không phải chủ sách.
-- Lưu lời nhắn, phương thức và thời gian nhận dự kiến; yêu cầu bắt đầu ở trạng thái **Chờ xác nhận**.
-- Ghi lịch sử trạng thái và gửi thông báo cho người yêu cầu lẫn người chia sẻ; thông báo xem được trong mục **Thông báo**.
-- Người gửi có thể hủy khi yêu cầu đang **Chờ xác nhận**, **Đã xác nhận** hoặc **Đang sắp xếp bàn giao**; cần nhập lý do. Hệ thống lưu thời điểm/lý do, lịch sử và thông báo cho các bên.
+### Bộ script theo phân hệ
 
----
+Thư mục `sql_server/` chia cấu trúc thành các phân hệ `01`–`09`, cùng các phần bổ sung `10_bo_sung.sql` và `11_stories.sql`. Để chạy toàn bộ trên cơ sở dữ liệu mới:
 
-## Cơ sở dữ liệu SQL Server
+1. Mở `sql_server/run_all.sql` bằng SQL Server Management Studio (SSMS).
+2. Bật **Query > SQLCMD Mode**.
+3. Chọn **Execute**. Script gọi lần lượt các tệp từ `00` đến `11`.
 
-File SQL Server tổng hợp:
-
-- `tree_goc_sach_sqlserver_complete.sql`
-
-File này đã bao gồm:
-
-- Cấu trúc database `TREE_GocSach`
-- Vai trò, quyền và phân quyền RBAC
-- Tài khoản, phiên đăng nhập và đặt lại mật khẩu
-- Danh mục và sách
-- Yêu cầu nhận sách, lịch sử trạng thái và phân công tình nguyện viên
-- Bàn giao, biên nhận, sự cố
-- Chia sẻ lại và lịch sử luân chuyển sách
-- Báo cáo vi phạm
-- Thông báo
-- Nhật ký hoạt động và cấu hình hệ thống
-- Các view thống kê
-- Dữ liệu demo
-- Danh mục đầy đủ 56 mô-đun `M-1.1.1` đến `M-9.2.3`
-
-### Import bằng SQL Server Management Studio
-
-1. Mở SSMS và kết nối SQL Server.
-2. Chọn **File > Open > File**.
-3. Mở `tree_goc_sach_sqlserver_complete.sql`.
-4. Nhấn **Execute** hoặc bấm `F5`.
-5. Kiểm tra database bằng câu lệnh:
+Bộ này tạo cơ sở dữ liệu `TREE_GocSach_Modular`. Chỉ chạy trên database thử nghiệm mới; không chạy lại trên database đang có dữ liệu hoặc các bảng của dự án. Có thể kiểm tra sau khi chạy:
 
 ```sql
-USE [TREE_GocSach];
+USE [TREE_GocSach_Modular];
 SELECT COUNT(*) AS tong_so_phan_he FROM dbo.danh_muc_phan_he;
-SELECT * FROM dbo.danh_muc_phan_he ORDER BY ma_mo_dun;
 SELECT * FROM dbo.v_stats_books;
 SELECT * FROM dbo.v_stats_requests;
 ```
 
-Ngoài file SQL Server tổng hợp ở trên, các script đã được tách thành từng file trong thư mục `sql_server/`:
+### Script tổng hợp
 
-- `01` đến `09`: mỗi file tương ứng một phân hệ; các câu lệnh `FOREIGN KEY` trong file thể hiện liên kết của các bảng thuộc phân hệ đó.
-- `10_bo_sung.sql` và `11_stories.sql`: chức năng bổ sung.
-- `run_all.sql`: chạy toàn bộ các file theo đúng thứ tự; cần bật **Query > SQLCMD Mode** trong SSMS trước khi Execute.
+Tệp `tree_goc_sach_sqlserver_complete.sql` là một phương án độc lập tạo bộ cơ sở dữ liệu tổng hợp `TREE_GocSach`. Mở và thực thi tệp trong SSMS theo hướng dẫn trong nội dung script. **Cảnh báo:** script này xóa các bảng hiện có trong `TREE_GocSach` rồi tạo lại; chạy trên database đã có dữ liệu sẽ làm mất dữ liệu trong các bảng đó.
 
-Để xem riêng cấu trúc và liên kết của một phân hệ, mở file tương ứng, ví dụ `sql_server/03_Quản lý yêu cầu nhận sách.sql`. Một số phân hệ tham chiếu bảng được tạo ở phân hệ trước, nên khi tạo database mới hãy chạy `run_all.sql` thay vì chỉ chạy một file riêng lẻ. Không chạy lại các file tạo bảng trên database đã có dữ liệu.
+### Lưu ý khi chạy SQL
 
-Database đang được giữ lại trong SQL Server là `TREE_GocSach_Modular`, gồm các bảng của cả bộ module và các chức năng bổ sung. File tổng hợp `tree_goc_sach_sqlserver_complete.sql` là một cách tạo database thay thế; không chạy file này nếu bạn muốn tiếp tục chỉ dùng một database.
-
-Tên bảng và cột trong cả hai bộ SQL Server được viết bằng tiếng Việt không dấu. Nếu đã tạo database trước khi đổi tên, dùng script chuyển đổi `12_doi_ten_bang_cot_tieng_viet.sql` trong thư mục `sql_server`; chạy thử trước, rồi đặt `@ApplyChanges = 1` để áp dụng.
-
-> **Lưu ý:** Website hiện chưa kết nối với SQL Server. SQL Server script chỉ tạo cấu trúc và dữ liệu trong database; ứng dụng web hiện vẫn lưu dữ liệu bằng `localStorage`. Muốn dùng database từ website cần bổ sung backend kết nối SQL Server.
-
----
-
-## Công nghệ sử dụng
-
-- HTML5
-- CSS3 (Custom Properties, Flexbox, Grid, Responsive)
-- JavaScript (ES6+) – Vanilla JS, không dùng framework
-- localStorage mô phỏng database
-
----
+- Các bộ SQL chỉ tạo và thao tác dữ liệu trong SQL Server; chúng **không tự kết nối website**.
+- Chỉ chạy trên database thử nghiệm mới và sao lưu trước khi thực thi. Đặc biệt, không chạy script tổng hợp trên `TREE_GocSach` đang cần giữ dữ liệu.
+- `12_doi_ten_bang_cot_tieng_viet.sql` là script chuyển đổi dành cho database cũ, không thuộc `run_all.sql`. Mặc định script chạy ở chế độ xem trước với `@ApplyChanges = 0`; chỉ áp dụng thay đổi sau khi đã chọn đúng database và kiểm tra kết quả.
 
 ## Nhóm thực hiện
 
-- **Tô Nhật Minh** (Leader)
+- Tô Nhật Minh
 - Nguyễn Văn Ngọc Hảo
 - Nguyễn Trung Hiếu
 - Nguyễn Tiến Hùng
