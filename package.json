@@ -1,0 +1,13 @@
+{
+  "name": "tree-goc-sach",
+  "version": "1.0.0",
+  "description": "He thong quan ly Goc sach Khoa Toan Tin",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "private": true
+}
